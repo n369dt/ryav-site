@@ -290,6 +290,32 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:2
 .shop-note{display:inline-flex;align-items:center;gap:12px;max-width:100%;margin:22px 0 0;padding:12px 18px;border:1px solid rgba(220,192,138,.45);border-radius:2px;background:rgba(220,192,138,.07);color:var(--ink);font-size:14px;font-weight:600;letter-spacing:.02em;line-height:1.4}
 .shop-note::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(224,37,45,.18)}
 .soon{display:inline-block;margin-top:16px;padding:6px 12px;border:1px solid var(--gold);border-radius:2px;color:var(--gold);font-size:10px;font-weight:700;letter-spacing:.3em;line-height:1.2;text-transform:uppercase}
+
+/* AlphaONE in 3D: live model, camera presets, studio renders */
+.a3d{position:relative;padding:72px 0 80px}
+.a3d::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:var(--goldline);opacity:.6}
+.a3d-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 32px;margin:0 0 26px}
+.a3d-head p{margin:0;color:var(--dim);max-width:56ch}
+.a3d-stage{position:relative;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:radial-gradient(120% 90% at 50% 18%,#1d1d21 0%,#0b0b0c 70%)}
+.a3d-stage model-viewer{display:block;width:100%;height:min(66vh,620px);min-height:340px;background:transparent;--poster-color:transparent}
+.a3d-hint{position:absolute;left:18px;top:14px;font-size:10px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);pointer-events:none}
+.a3d-views{display:flex;flex-wrap:wrap;gap:8px;padding:12px;border-top:1px solid var(--line);background:rgba(9,9,10,.6)}
+.a3d-views button,.a3d-nav button{font:500 11px/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--ink);background:#151517;border:1px solid var(--line);border-radius:2px;min-height:44px;padding:0 16px;cursor:pointer}
+.a3d-views button:hover,.a3d-nav button:hover{border-color:#4a4a50}
+.a3d-views button[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
+.a3d-views button:focus-visible,.a3d-nav button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.a3d-views .sp{flex:1}
+.a3d-specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden;margin:18px 0 0}
+.a3d-specs div{background:var(--panel);padding:16px 18px}
+.a3d-specs b{display:block;font-family:var(--display);font-size:15px;letter-spacing:.04em;white-space:nowrap}
+.a3d-specs span{color:var(--dim);font-size:13px}
+.a3d-nav{display:flex;gap:8px;margin:34px 0 12px}
+.a3d-gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.a3d-gal figure{flex:0 0 min(86%,780px);margin:0;scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.a3d-gal img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
+.a3d-gal figcaption{padding:11px 16px;color:var(--dim);font-size:13px}
+@media(max-width:900px){.a3d-specs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.a3d-views .sp{display:none}.a3d-specs b{white-space:normal}}
 </style>
 </head>
 <body>
@@ -455,6 +481,81 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:2
       </ul>
     </div>
   </section>
+
+
+  <!-- AlphaONE in 3D -->
+  <section class="a3d" id="alphaone-3d" aria-labelledby="a3d-t">
+    <div class="a3d-head">
+      <div>
+        <span class="chip"><span class="dot live"></span>Rev 1 concept</span>
+        <h3 id="a3d-t">AlphaONE in 3D</h3>
+      </div>
+      <p>An iPad Air 11" in a square aluminium bezel with slim rails, a screw in each corner, and the knobs, AP, USB-C and power along the bottom strip. Drag to turn it, scroll or pinch to zoom, or pick a view.</p>
+    </div>
+    <div class="a3d-stage">
+      <model-viewer id="a3d-mv" src="alphaone/AlphaONE_Rev1.glb" poster="alphaone/AlphaONE_hero.jpg" alt="3D model of the RYAV AlphaONE panel unit" camera-controls touch-action="pan-y" shadow-intensity="1.1" shadow-softness="0.9" exposure="1.05" tone-mapping="aces" environment-image="neutral" interaction-prompt="none" loading="lazy" camera-orbit="-28deg 76deg auto" field-of-view="26deg" min-camera-orbit="auto auto 0.12m" max-camera-orbit="auto auto 1.2m"></model-viewer>
+      <div class="a3d-hint" id="a3d-hint">Loading the model</div>
+      <div class="a3d-views" role="group" aria-label="Camera views">
+        <button type="button" data-v="hero" aria-pressed="true">Three-quarter</button>
+        <button type="button" data-v="front" aria-pressed="false">Front</button>
+        <button type="button" data-v="chin" aria-pressed="false">Controls</button>
+        <button type="button" data-v="side" aria-pressed="false">Side</button>
+        <button type="button" data-v="rear" aria-pressed="false">Rear</button>
+        <span class="sp"></span>
+        <button type="button" id="a3d-spin" aria-pressed="false">Turntable</button>
+      </div>
+    </div>
+    <div class="a3d-specs">
+      <div><b>263.6 &times; 214.5 mm</b><span>Face, 10.4 &times; 8.4 in</span></div>
+      <div><b>60 / 140 mm</b><span>Depth behind the panel, body / foot</span></div>
+      <div><b>4 &times; #6</b><span>Pass-through panel screws</span></div>
+      <div><b>iPad Air 11"</b><span>Display, powered and linked through the mount</span></div>
+    </div>
+    <div class="a3d-nav"><button type="button" id="a3d-prev" aria-label="Previous render">Previous</button><button type="button" id="a3d-next" aria-label="Next render">Next</button></div>
+    <div class="a3d-gal" id="a3d-gal" tabindex="0" aria-label="AlphaONE renders">
+      <figure><img src="alphaone/AlphaONE_hero.jpg" alt="AlphaONE three-quarter view" loading="lazy" width="1600" height="1000"><figcaption>Matte gunmetal bezel, gloss black knobs, the Flight page on the iPad.</figcaption></figure>
+      <figure><img src="alphaone/AlphaONE_front.jpg" alt="AlphaONE front view" loading="lazy" width="1600" height="1000"><figcaption>Slim side and top rails, controls along the bottom strip.</figcaption></figure>
+      <figure><img src="alphaone/AlphaONE_chin.jpg" alt="AlphaONE control strip with the RYAV logo" loading="lazy" width="1600" height="1000"><figcaption>AP, the RYAV mark, USB-C, AlphaONE, power.</figcaption></figure>
+      <figure><img src="alphaone/AlphaONE_hero_low.jpg" alt="AlphaONE low angle from the right" loading="lazy" width="1600" height="1000"><figcaption>The L-shaped body behind the panel.</figcaption></figure>
+      <figure><img src="alphaone/AlphaONE_rear.jpg" alt="AlphaONE rear connectors" loading="lazy" width="1600" height="1000"><figcaption>Rear: audio, serial, CAN and discretes, antennas, power and the cooling-hose spigot.</figcaption></figure>
+      <figure><img src="alphaone/AlphaONE_side.jpg" alt="AlphaONE side profile" loading="lazy" width="1600" height="1000"><figcaption>Side profile and the engine connector.</figcaption></figure>
+    </div>
+  </section>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+  <script>
+  {
+    const mv = document.getElementById('a3d-mv');
+    const hint = document.getElementById('a3d-hint');
+    const V = {
+      hero:  {o: '-28deg 76deg auto', t: 'auto auto auto', f: '26deg'},
+      front: {o: '0deg 88deg auto', t: 'auto auto auto', f: '24deg'},
+      chin:  {o: '-14deg 82deg 0.34m', t: '0.1318m 0.016m 0m', f: '22deg'},
+      side:  {o: '-90deg 86deg auto', t: 'auto auto auto', f: '26deg'},
+      rear:  {o: '145deg 70deg auto', t: 'auto auto auto', f: '28deg'}
+    };
+    const btns = Array.from(document.querySelectorAll('.a3d-views [data-v]'));
+    btns.forEach(b => b.addEventListener('click', () => {
+      const v = V[b.dataset.v];
+      mv.cameraTarget = v.t; mv.cameraOrbit = v.o; mv.fieldOfView = v.f;
+      btns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    }));
+    const spin = document.getElementById('a3d-spin');
+    spin.addEventListener('click', () => {
+      const on = spin.getAttribute('aria-pressed') !== 'true';
+      spin.setAttribute('aria-pressed', String(on));
+      if (on) { mv.setAttribute('auto-rotate', ''); mv.setAttribute('rotation-per-second', '18deg'); }
+      else mv.removeAttribute('auto-rotate');
+    });
+    mv.addEventListener('load', () => { hint.textContent = 'Drag to turn \u00b7 scroll or pinch to zoom'; });
+    mv.addEventListener('error', () => { hint.textContent = 'The 3D model could not load; the renders below show it'; });
+    mv.addEventListener('progress', e => { const p = Math.round((e.detail.totalProgress || 0) * 100); if (p < 100) hint.textContent = 'Loading the model ' + p + '%'; });
+    const gal = document.getElementById('a3d-gal');
+    const step = d => { const f = gal.querySelector('figure'); gal.scrollBy({left: d * (f.getBoundingClientRect().width + 14), behavior: 'smooth'}); };
+    document.getElementById('a3d-prev').addEventListener('click', () => step(-1));
+    document.getElementById('a3d-next').addEventListener('click', () => step(1));
+    gal.addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+  }
+  </script>
 
   <!-- Autopilot control head -->
   <section class="row flip" id="autopilot">
