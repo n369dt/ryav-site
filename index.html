@@ -437,7 +437,7 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:2
     <p>Each product is at a different stage. The label on every one says which.</p>
     <ul class="sheet">
       <li><a href="#alphaone"><svg class="ico" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15"/><circle cx="20" cy="20" r="7"/><path d="M20 20 L31 9"/></svg><span class="cap"><span class="n">1. AlphaONE</span><span class="s">In development</span></span></a></li>
-      <li><a href="#autopilot"><svg class="ico" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="11" width="34" height="18" rx="2"/><circle cx="12" cy="20" r="4"/><circle cx="28" cy="20" r="4"/><path d="M18 16h4M18 20h4M18 24h4"/></svg><span class="cap"><span class="n">2. Autopilot</span><span class="s">Planned, Rev 2</span></span></a></li>
+      <li><a href="#autopilot"><svg class="ico" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="11" width="34" height="18" rx="2"/><circle cx="12" cy="20" r="4"/><circle cx="28" cy="20" r="4"/><path d="M18 16h4M18 20h4M18 24h4"/></svg><span class="cap"><span class="n">2. Autopilot</span><span class="s">In design, Rev 1</span></span></a></li>
       <li><a href="#ems4"><svg class="ico" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 29 A15 15 0 1 1 34 29"/><path d="M20 25 L27 12"/><circle cx="20" cy="25" r="2"/></svg><span class="cap"><span class="n">3. EMS-4</span><span class="s">V1.0</span></span></a></li>
       <li><a href="#uat"><svg class="ico" viewBox="0 0 40 40" aria-hidden="true"><rect x="13" y="23" width="14" height="10" rx="1"/><path d="M20 23V11"/><path d="M13 8a10 10 0 0 1 14 0"/><path d="M8 3a17 17 0 0 1 24 0"/></svg><span class="cap"><span class="n">4. UAT</span><span class="s">In design</span></span></a></li>
       <li><a href="#app"><svg class="ico" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="8" width="30" height="24" rx="2"/><path d="M5 26h30M12 29.5h2M19 29.5h2M26 29.5h2"/></svg><span class="cap"><span class="n">5. iPad app</span><span class="s">In development</span></span></a></li>
@@ -471,11 +471,14 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:2
     <div class="copy">
       <span class="chip"><span class="dot live"></span>In development</span>
       <h3>AlphaONE</h3>
-      <p class="lead">One box for flight instruments, engine data, traffic and navigation, with an iPad as the display.</p>
+      <p class="lead">One panel unit for flight instruments, engine data, traffic, navigation and audio, with an iPad as the display.</p>
       <ul class="facts">
-        <li>AHRS on its own microcontroller, with two IMUs and automatic switchover if one fails</li>
-        <li>Pitot and static inputs for airspeed, altitude and vertical speed</li>
-        <li>ADS-B In from open-source Stratux code, plus GPS and flight logging</li>
+        <li>An iPad Air 11" presses into the face; one USB-C cord powers it and carries the data and audio</li>
+        <li>AHRS on its own microcontroller, with three IMUs voting two out of three in a heated sensor block</li>
+        <li>Pitot and static inputs for airspeed, altitude and vertical speed, with two static sensors from different makers</li>
+        <li>Dual-band ADS-B In and a 978 MHz UAT transmitter built in, plus GPS and flight logging</li>
+        <li>Engine monitoring from direct sensor inputs: CHT, EGT, TIT, oil, fuel, coolant, boost and electrical</li>
+        <li>Built-in audio panel for COM1, COM2, NAV1, NAV2, marker beacon, AUX and the iPad's music, with pilot isolate</li>
         <li>Works with Adventure Pilot’s-IFLYEFB for course guidance and controls Garmin radios and a Garmin transponder</li>
         <li>External three-hour backup battery pack</li>
       </ul>
@@ -619,7 +622,7 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:2
       <div class="plate"><b>2. Autopilot control head</b><span class="">RYAV</span></div>
     </div>
     <div class="copy">
-      <span class="chip"><span class="dot hollow"></span>Planned for AlphaONE Rev 2</span>
+      <span class="chip"><span class="dot live"></span>In design for AlphaONE Rev 1</span>
       <h3>Autopilot control head</h3>
       <p class="lead">An autopilot computer in a panel-mounted head, linked to AlphaONE over CAN.</p>
       <ul class="facts">
@@ -673,10 +676,10 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:2
     <div class="copy">
       <span class="chip"><span class="dot hollow"></span>In design</span>
       <h3>978 MHz UAT transmitter</h3>
-      <p class="lead">A broadcast-only ADS-B Out unit that works alongside AlphaONE.</p>
+      <p class="lead">A broadcast-only ADS-B Out transmitter, built into every AlphaONE and also available as a standalone unit.</p>
       <ul class="facts">
         <li>Transmits only; ADS-B In stays in AlphaONE</li>
-        <li>A separate unit, so it can be registered with the FCC on its own</li>
+        <li>The same board in both, so it is tested and registered once</li>
         <li>FCC registration is planned</li>
       </ul>
     </div>
@@ -730,6 +733,7 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:2
         <li>Native SwiftUI app, iPad only</li>
         <li>Radios and transponder across the top, engine strip on the left</li>
         <li>Live data fails over from AlphaONE to a Stratux to the iPad's own sensors</li>
+        <li>Runs the audio panel, the autopilot and the facia knobs from the same screens</li>
       </ul>
     </div>
   </section>
