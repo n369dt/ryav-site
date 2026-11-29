@@ -497,7 +497,7 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:2
         <span class="chip"><span class="dot live"></span>Rev 1 concept</span>
         <h3 id="a3d-t">AlphaONE in 3D</h3>
       </div>
-      <p>An iPad Air 11" in a square aluminium bezel with slim rails, a screw in each corner, and the knobs, AP, USB-C and power along the bottom strip. Drag to turn it, scroll or pinch to zoom, or pick a view.</p>
+      <p>An iPad Air 11" in a square aluminium bezel with slim rails, a screw in each corner, and the knobs, AP, USB-C and power along the bottom strip. Drag to turn it, scroll or pinch to zoom, or pick a view. Slide Take apart to lift out the seven real board layouts (prototype layout, Rev 1).</p>
     </div>
     <div class="a3d-stage">
       <model-viewer id="a3d-mv" src="alphaone/AlphaONE_Rev1_explode.glb" animation-name="Explode" poster="alphaone/AlphaONE_hero.jpg" alt="3D model of the RYAV AlphaONE panel unit" camera-controls touch-action="pan-y" shadow-intensity="1.1" shadow-softness="0.9" exposure="1.05" tone-mapping="aces" environment-image="neutral" interaction-prompt="none" loading="lazy" camera-orbit="-28deg 76deg auto" field-of-view="26deg" min-camera-orbit="auto auto 0.12m" max-camera-orbit="auto auto 2.4m"></model-viewer>
@@ -533,6 +533,18 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:2
       <figure><img src="alphaone/AlphaONE_exploded_front.jpg" alt="AlphaONE taken apart, from the front" loading="lazy" width="1600" height="1000"><figcaption>Taken apart: iPad, mount, knobs, bezel and facia board come off the front; the boards lift out of the top.</figcaption></figure>
       <figure><img src="alphaone/AlphaONE_exploded_rear.jpg" alt="AlphaONE taken apart, from the rear" loading="lazy" width="1600" height="1000"><figcaption>From the rear: AHRS, engine, core and audio boards; the power board and UAT bay slide out of the foot.</figcaption></figure>
       <figure><img src="alphaone/AlphaONE_side.jpg" alt="AlphaONE side profile" loading="lazy" width="1600" height="1000"><figcaption>Side profile and the engine connector.</figcaption></figure>
+      <!-- boards:start -->
+      <figure><img src="alphaone/AlphaONE_boards_exploded.jpg" alt="AlphaONE with its seven boards pulled out" loading="lazy" width="1600" height="1000"><figcaption>The seven boards out of the case: facia, AHRS, engine, core and audio stand upright; power and UAT lie in the foot.</figcaption></figure>
+      <figure><img src="alphaone/AlphaONE_boards_cutaway.jpg" alt="AlphaONE with the case shell removed" loading="lazy" width="1600" height="1000"><figcaption>Case shell off: the board stack as it sits behind the iPad.</figcaption></figure>
+      <figure><img src="alphaone/AlphaONE_boards_cutaway_side.jpg" alt="AlphaONE boards from the other rear corner" loading="lazy" width="1600" height="1000"><figcaption>Rear connectors, the CM5 and its heatsink, and the UAT and power boards in the foot.</figcaption></figure>
+      <figure><img src="alphaone/AlphaONE_board_core.jpg" alt="Core board, prototype layout" loading="lazy" width="1600" height="1000"><figcaption>Core board: Raspberry Pi CM5, dual ADS-B receivers, GPS, serial and CAN. 6 layers.</figcaption></figure>
+      <figure><img src="alphaone/AlphaONE_board_power.jpg" alt="Power board, prototype layout" loading="lazy" width="1600" height="1000"><figcaption>Power board: aircraft power in, protection, 5 V and USB-C power for the iPad and facia. 6 layers.</figcaption></figure>
+      <figure><img src="alphaone/AlphaONE_board_engine.jpg" alt="Engine board, prototype layout" loading="lazy" width="1600" height="1000"><figcaption>Engine board: isolated thermocouple, sender and pulse inputs behind one DD-78. 4 layers.</figcaption></figure>
+      <figure><img src="alphaone/AlphaONE_board_ahrs.jpg" alt="AHRS board, prototype layout" loading="lazy" width="1600" height="1000"><figcaption>AHRS board: three IMUs, pitot and static sensors, heated. 4 layers.</figcaption></figure>
+      <figure><img src="alphaone/AlphaONE_board_audio.jpg" alt="Audio board, prototype layout" loading="lazy" width="1600" height="1000"><figcaption>Audio board: COM, NAV, marker and music in, two headsets out, fail-safe to COM1. 4 layers.</figcaption></figure>
+      <figure><img src="alphaone/AlphaONE_board_uat.jpg" alt="UAT board, prototype layout" loading="lazy" width="1600" height="1000"><figcaption>UAT board: the 978 MHz ADS-B Out transmitter in its own bay. 6 layers.</figcaption></figure>
+      <figure><img src="alphaone/AlphaONE_board_facia.jpg" alt="Facia board, prototype layout" loading="lazy" width="1600" height="1000"><figcaption>Facia board: knobs, buttons, lighting, Bluetooth and the front USB-C. 4 layers.</figcaption></figure>
+      <!-- boards:end -->
     </div>
   </section>
   <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
