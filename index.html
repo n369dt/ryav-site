@@ -305,6 +305,10 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:2
 .a3d-views button[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
 .a3d-views button:focus-visible,.a3d-nav button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .a3d-views .sp{flex:1}
+.a3d-apart{display:flex;align-items:center;gap:14px;padding:10px 14px;border-top:1px solid var(--line);background:rgba(9,9,10,.6)}
+.a3d-apart label{font:500 11px/1 var(--body);letter-spacing:.18em;text-transform:uppercase;white-space:nowrap}
+.a3d-apart input{flex:1;min-width:0;height:44px;accent-color:var(--accent)}
+.a3d-apart output{color:var(--dim);font-size:13px;width:6ch;white-space:nowrap;text-align:right}
 .a3d-specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden;margin:18px 0 0}
 .a3d-specs div{background:var(--panel);padding:16px 18px}
 .a3d-specs b{display:block;font-family:var(--display);font-size:15px;letter-spacing:.04em;white-space:nowrap}
@@ -496,7 +500,7 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:2
       <p>An iPad Air 11" in a square aluminium bezel with slim rails, a screw in each corner, and the knobs, AP, USB-C and power along the bottom strip. Drag to turn it, scroll or pinch to zoom, or pick a view.</p>
     </div>
     <div class="a3d-stage">
-      <model-viewer id="a3d-mv" src="alphaone/AlphaONE_Rev1.glb" poster="alphaone/AlphaONE_hero.jpg" alt="3D model of the RYAV AlphaONE panel unit" camera-controls touch-action="pan-y" shadow-intensity="1.1" shadow-softness="0.9" exposure="1.05" tone-mapping="aces" environment-image="neutral" interaction-prompt="none" loading="lazy" camera-orbit="-28deg 76deg auto" field-of-view="26deg" min-camera-orbit="auto auto 0.12m" max-camera-orbit="auto auto 1.2m"></model-viewer>
+      <model-viewer id="a3d-mv" src="alphaone/AlphaONE_Rev1_explode.glb" animation-name="Explode" poster="alphaone/AlphaONE_hero.jpg" alt="3D model of the RYAV AlphaONE panel unit" camera-controls touch-action="pan-y" shadow-intensity="1.1" shadow-softness="0.9" exposure="1.05" tone-mapping="aces" environment-image="neutral" interaction-prompt="none" loading="lazy" camera-orbit="-28deg 76deg auto" field-of-view="26deg" min-camera-orbit="auto auto 0.12m" max-camera-orbit="auto auto 2.4m"></model-viewer>
       <div class="a3d-hint" id="a3d-hint">Loading the model</div>
       <div class="a3d-views" role="group" aria-label="Camera views">
         <button type="button" data-v="hero" aria-pressed="true">Three-quarter</button>
@@ -506,6 +510,11 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:2
         <button type="button" data-v="rear" aria-pressed="false">Rear</button>
         <span class="sp"></span>
         <button type="button" id="a3d-spin" aria-pressed="false">Turntable</button>
+      </div>
+      <div class="a3d-apart">
+        <label for="a3d-apart">Take apart</label>
+        <input id="a3d-apart" type="range" min="0" max="100" value="0" step="1">
+        <output id="a3d-apartv" for="a3d-apart">0 %</output>
       </div>
     </div>
     <div class="a3d-specs">
@@ -521,6 +530,8 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:2
       <figure><img src="alphaone/AlphaONE_chin.jpg" alt="AlphaONE control strip with the RYAV logo" loading="lazy" width="1600" height="1000"><figcaption>AP, the RYAV mark, USB-C, AlphaONE, power.</figcaption></figure>
       <figure><img src="alphaone/AlphaONE_hero_low.jpg" alt="AlphaONE low angle from the right" loading="lazy" width="1600" height="1000"><figcaption>The L-shaped body behind the panel.</figcaption></figure>
       <figure><img src="alphaone/AlphaONE_rear.jpg" alt="AlphaONE rear connectors" loading="lazy" width="1600" height="1000"><figcaption>Rear: audio, serial, CAN and discretes, antennas, power and the cooling-hose spigot.</figcaption></figure>
+      <figure><img src="alphaone/AlphaONE_exploded_front.jpg" alt="AlphaONE taken apart, from the front" loading="lazy" width="1600" height="1000"><figcaption>Taken apart: iPad, mount, knobs, bezel and facia board come off the front; the boards lift out of the top.</figcaption></figure>
+      <figure><img src="alphaone/AlphaONE_exploded_rear.jpg" alt="AlphaONE taken apart, from the rear" loading="lazy" width="1600" height="1000"><figcaption>From the rear: AHRS, engine, core and audio boards; the power board and UAT bay slide out of the foot.</figcaption></figure>
       <figure><img src="alphaone/AlphaONE_side.jpg" alt="AlphaONE side profile" loading="lazy" width="1600" height="1000"><figcaption>Side profile and the engine connector.</figcaption></figure>
     </div>
   </section>
@@ -537,7 +548,22 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:2
       rear:  {o: '145deg 70deg auto', t: 'auto auto auto', f: '28deg'}
     };
     const btns = Array.from(document.querySelectorAll('.a3d-views [data-v]'));
+    const apart = document.getElementById('a3d-apart'), apartv = document.getElementById('a3d-apartv');
+    let animEnd = 2.5, animStart = 0, r0 = 0;
+    const setApart = () => {
+      const f = apart.value / 100;
+      apartv.textContent = apart.value + ' %';
+      mv.pause();
+      mv.currentTime = animStart + f * (animEnd - 0.002 - animStart);
+      const o = mv.getCameraOrbit();
+      if (!r0) r0 = o.radius;
+      mv.cameraOrbit = f > 0 ? `${o.theta}rad ${o.phi}rad ${(r0 * (1 + 0.9 * f)).toFixed(3)}m` : `${o.theta}rad ${o.phi}rad auto`;
+      mv.cameraTarget = f > 0 ? `0.132m ${(0.107 + 0.08 * f).toFixed(3)}m ${(-0.078 + 0.03 * f).toFixed(3)}m` : 'auto auto auto';
+    };
+    apart.addEventListener('input', setApart);
+    mv.addEventListener('load', () => { mv.pause(); animEnd = mv.duration || 2.5; animStart = Math.min(animEnd, 1 / 24); mv.currentTime = animStart; r0 = mv.getCameraOrbit().radius; });
     btns.forEach(b => b.addEventListener('click', () => {
+      if (apart.value !== '0') { apart.value = 0; setApart(); }
       const v = V[b.dataset.v];
       mv.cameraTarget = v.t; mv.cameraOrbit = v.o; mv.fieldOfView = v.f;
       btns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
