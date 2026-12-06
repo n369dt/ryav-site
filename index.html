@@ -294,6 +294,7 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:2
 .soon.open{border-color:#3ecf72;color:#3ecf72;box-shadow:0 0 0 3px rgba(62,207,114,.12);animation:openpulse 2.4s ease-in-out infinite}
 @keyframes openpulse{0%,100%{box-shadow:0 0 0 3px rgba(62,207,114,.12)}50%{box-shadow:0 0 0 6px rgba(62,207,114,.04)}}
 .shop-go{margin:22px 0 0}
+.panel-film{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000;position:relative}
 /* AlphaONE in 3D: live model, camera presets, studio renders */
 .a3d{position:relative;padding:72px 0 80px}
 .a3d::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:var(--goldline);opacity:.6}
@@ -354,7 +355,7 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:2
     </div>
     <div class="hero-film" id="film">
       <div class="film-frame">
-        <video autoplay muted loop playsinline controls preload="auto" poster="ryav-film-poster.jpg" width="1920" height="1080" aria-label="RYAV in thirty seconds">
+        <video data-hover-controls autoplay muted loop playsinline preload="auto" poster="ryav-film-poster.jpg" width="1920" height="1080" aria-label="RYAV in thirty seconds">
           <source src="ryav-film.mp4" type="video/mp4">
           <a href="ryav-film.mp4">Watch RYAV in thirty seconds (MP4)</a>
         </video>
@@ -454,25 +455,10 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:2
   <!-- AlphaONE -->
   <section class="row" id="alphaone">
     <div class="panel">
-      <svg viewBox="0 0 640 360" role="img" aria-label="Animated traffic scope with a rotating sweep and four aircraft blips">
-        <defs>
-          <radialGradient id="rScope" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#23252b"/><stop offset="1" stop-color="#16171a"/></radialGradient>
-        </defs>
-        <circle cx="320" cy="180" r="170" fill="url(#rScope)" stroke="#3b3e46" stroke-width="1.5"/>
-        <circle cx="320" cy="180" r="113" fill="none" stroke="#33363d"/>
-        <circle cx="320" cy="180" r="57" fill="none" stroke="#33363d"/>
-        <line x1="320" y1="10" x2="320" y2="350" stroke="#2c2e34"/>
-        <line x1="150" y1="180" x2="490" y2="180" stroke="#2c2e34"/>
-        <g class="sweep">
-          <path d="M320 180 L210.7 49.8 A170 170 0 0 1 320 10 Z" class="a-fill" fill-opacity=".16"/>
-          <line x1="320" y1="180" x2="320" y2="10" class="a-stroke" stroke-width="2" stroke-opacity=".85"/>
-        </g>
-        <g class="blip" style="animation-delay:-5.33s"><circle cx="377.9" cy="111.1" r="5" fill="#ece9e3"/><circle cx="377.9" cy="111.1" r="10" fill="none" stroke="#ece9e3" stroke-opacity=".4"/></g>
-        <g class="blip" style="animation-delay:-3.83s"><circle cx="427.2" cy="270" r="5" fill="#ece9e3"/><circle cx="427.2" cy="270" r="10" fill="none" stroke="#ece9e3" stroke-opacity=".4"/></g>
-        <g class="blip" style="animation-delay:-2.42s"><circle cx="279.8" cy="237.3" r="5" fill="#ece9e3"/><circle cx="279.8" cy="237.3" r="10" fill="none" stroke="#ece9e3" stroke-opacity=".4"/></g>
-        <g class="blip" style="animation-delay:-1s"><circle cx="216.1" cy="120" r="5" fill="#ece9e3"/><circle cx="216.1" cy="120" r="10" fill="none" stroke="#ece9e3" stroke-opacity=".4"/></g>
-        <polygon points="320,166 311,192 329,192" class="a-fill"/>
-      </svg>
+      <video class="panel-film" data-hover-controls autoplay muted loop playsinline preload="metadata" poster="alphaone/AlphaONE_reveal_poster.jpg" width="1920" height="1080" aria-label="AlphaONE reveal film, 47 seconds">
+        <source src="alphaone/AlphaONE_reveal.mp4" type="video/mp4">
+        <a href="alphaone/AlphaONE_reveal.mp4">Watch the AlphaONE reveal (MP4)</a>
+      </video>
       <div class="plate"><b>1. AlphaONE</b><span class="">RYAV</span></div>
     </div>
     <div class="copy">
@@ -993,6 +979,22 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:2
     .then(function(r){ return r.ok?r.json():null; })
     .then(function(d){ if(d&&d.episodes&&d.episodes.length) build(d.episodes); })
     .catch(function(){});
+})();
+</script>
+<script>
+/* Video toolbars stay hidden until the pointer is over the video (tap shows them for 3 s on touch screens). */
+(function(){
+  document.querySelectorAll('video[data-hover-controls]').forEach(function(v){
+    var t;
+    function show(){clearTimeout(t);v.controls=true}
+    function hide(){clearTimeout(t);v.controls=false}
+    v.controls=false;
+    v.addEventListener('mouseenter',show);
+    v.addEventListener('mouseleave',hide);
+    v.addEventListener('focus',show);
+    v.addEventListener('blur',hide);
+    v.addEventListener('touchstart',function(){if(!v.controls){show()}clearTimeout(t);t=setTimeout(hide,3000)},{passive:true});
+  });
 })();
 </script>
 </body>
