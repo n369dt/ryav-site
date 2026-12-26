@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#09090a">
+<title>Admin setup | RYAV Avionics</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2309090a'/%3E%3Cg transform='translate(3 17) scale(.84)'%3E%3Cpath d='M2 38 L22 14 L31 25 L46 2 L70 38 Z' fill='%23f3f1ed'/%3E%3Cpath d='M37.5 15 L42 21.5 L46 15.5 L50 22 L55 15.5' fill='none' stroke='%2309090a' stroke-width='2'/%3E%3Cpath d='M16.5 21 L19.5 26 L22 21.5 L25 26 L28.4 22' fill='none' stroke='%2309090a' stroke-width='1.8'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="/admin/assets/admin.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="peak" viewBox="0 0 72 40">
+  <path d="M2 38 L22 14 L31 25 L46 2 L70 38 Z" fill="currentColor"/>
+  <path d="M37.5 15 L42 21.5 L46 15.5 L50 22 L55 15.5" fill="none" stroke="#09090a" stroke-width="1.8"/>
+  <path d="M16.5 21 L19.5 26 L22 21.5 L25 26 L28.4 22" fill="none" stroke="#09090a" stroke-width="1.6"/>
+</symbol></defs></svg>
+<div class="topo" aria-hidden="true"></div>
+<div class="wrap">
+<header class="nav">
+<a class="mark" href="/" aria-label="RYAV Avionics home"><svg class="peak" viewBox="0 0 72 40" aria-hidden="true"><use href="#peak"/></svg><span class="lock"><span class="word">RYAV</span><span class="sub">Avionics</span></span></a>
+<nav class="links" aria-label="Main"><a href="/admin/">Admin</a></nav>
+</header>
+<main>
+<form class="card" id="f">
+  <h1 id="h">Set the password</h1>
+  <p>Pick the password for the Admin tab. It stays on this device and is never sent anywhere.</p>
+  <input type="text" name="username" value="RYAV admin" autocomplete="username" hidden>
+  <div id="oldbox" hidden><label for="old">Current password</label><input id="old" type="password" autocomplete="current-password"></div>
+  <label for="a">New password (16 characters or more)</label>
+  <input id="a" type="password" autocomplete="new-password" minlength="16" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+  <label for="b">Same password again</label>
+  <input id="b" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+  <label class="show"><input type="checkbox" id="s"> Show password</label>
+  <button class="btn line" type="button" id="gen">Make a strong one</button>
+  <button class="btn" id="go">Create setup code</button>
+  <p>Save the password somewhere safe. Nobody can recover it, including Claude.</p>
+  <p class="msg" id="msg" role="status"></p>
+</form>
+<section class="card" id="done" hidden>
+  <h1>Setup code</h1>
+  <p>Paste this code to Claude to finish. It does not contain your password. Do not send the password itself.</p>
+  <label for="code">Code</label><textarea id="code" readonly></textarea>
+  <button class="btn" type="button" id="copy">Copy code</button>
+  <p class="msg" id="cm" role="status"></p>
+</section>
+</main>
+</div>
+<script type="module">
+import {createVault,changePassword} from '/admin/assets/vault.js';
+const $=i=>document.getElementById(i);let existing=null,ready=false;
+const say=(t,bad)=>{$('msg').textContent=t;$('msg').className='msg'+(bad?' bad':'')};
+$('s').onchange=()=>{for(const i of['old','a','b'])$(i).type=$('s').checked?'text':'password'};
+$('gen').onclick=()=>{const c='abcdefghjkmnpqrstuvwxyz23456789',out=[];
+  while(out.length<20){const n=crypto.getRandomValues(new Uint8Array(1))[0];if(n<248)out.push(c[n%31])}
+  $('a').value=$('b').value=out.join('').match(/.{4}/g).join('-');$('s').checked=true;$('s').onchange();say('Save this password before you go on.')};
+$('f').onsubmit=async e=>{e.preventDefault();if(!ready)return;
+  if($('a').value!==$('b').value)return say("The two passwords don't match.",true);
+  if($('a').value.trim().length<16)return say('Use 16 characters or more.',true);
+  $('go').disabled=true;say('Working…');
+  try{const v=existing?await changePassword(existing,$('old').value,$('a').value):await createVault($('a').value);
+    $('code').value=JSON.stringify(v);$('f').hidden=true;$('done').hidden=false;$('copy').focus()}
+  catch(err){console.error(err);say(existing?"The current password didn't work.":'Something went wrong. Refresh and try again.',true)}
+  $('go').disabled=false};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').value);$('cm').textContent='Copied. Paste it to Claude.'}catch{$('code').select();$('cm').textContent='Select the code and copy it.'}};
+try{const r=await fetch('/admin/vault.json',{cache:'no-cache'});if(r.ok)existing=await r.json();else if(r.status!==404)throw 0;ready=true}catch{say("Couldn't load. Check your connection and refresh.",true)}
+if(existing){$('h').textContent='Change the password';$('oldbox').hidden=false;$('old').required=true}
+</script>
+</body>
+</html>

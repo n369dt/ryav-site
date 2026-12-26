@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#09090a">
+<title>Admin | RYAV Avionics</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2309090a'/%3E%3Cg transform='translate(3 17) scale(.84)'%3E%3Cpath d='M2 38 L22 14 L31 25 L46 2 L70 38 Z' fill='%23f3f1ed'/%3E%3Cpath d='M37.5 15 L42 21.5 L46 15.5 L50 22 L55 15.5' fill='none' stroke='%2309090a' stroke-width='2'/%3E%3Cpath d='M16.5 21 L19.5 26 L22 21.5 L25 26 L28.4 22' fill='none' stroke='%2309090a' stroke-width='1.8'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="/admin/assets/admin.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="peak" viewBox="0 0 72 40">
+  <path d="M2 38 L22 14 L31 25 L46 2 L70 38 Z" fill="currentColor"/>
+  <path d="M37.5 15 L42 21.5 L46 15.5 L50 22 L55 15.5" fill="none" stroke="#09090a" stroke-width="1.8"/>
+  <path d="M16.5 21 L19.5 26 L22 21.5 L25 26 L28.4 22" fill="none" stroke="#09090a" stroke-width="1.6"/>
+</symbol></defs></svg>
+<div class="topo" aria-hidden="true"></div>
+<div class="wrap">
+<header class="nav">
+<a class="mark" href="/" aria-label="RYAV Avionics home"><svg class="peak" viewBox="0 0 72 40" aria-hidden="true"><use href="#peak"/></svg><span class="lock"><span class="word">RYAV</span><span class="sub">Avionics</span></span></a>
+<nav class="links" aria-label="Main"><a href="/">Back to site</a><button id="lock" type="button" hidden>Lock</button></nav>
+</header>
+<main>
+<form class="card" id="login" hidden>
+  <h1>Admin</h1>
+  <p>Engineering pages. Enter the password to open them.</p>
+  <input type="text" name="username" value="RYAV admin" autocomplete="username" hidden>
+  <label for="pw">Password</label>
+  <input id="pw" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+  <button class="btn" id="go">Unlock</button>
+  <p class="msg" id="msg" role="status"></p>
+</form>
+<section class="card" id="closed" hidden>
+  <h1>Admin</h1>
+  <p id="closedmsg">This area isn't open yet.</p>
+</section>
+<section id="dash" hidden>
+  <h1 tabindex="-1" id="dashh">Engineering</h1>
+  <p id="count"></p>
+  <div id="list"></div>
+</section>
+</main>
+</div>
+<div id="view" hidden>
+  <div class="bar"><button type="button" id="back">Back</button><strong id="vt"></strong><a id="dl">Download</a></div>
+  <iframe id="frame" title="Engineering page"></iframe>
+</div>
+<script type="module">
+import {unlock,openMeta,openBody} from '/admin/assets/vault.js';
+const $=i=>document.getElementById(i),IDLE=30*60e3;
+let vault,url,timer;
+const get=async(p,t='json')=>{const r=await fetch('/admin/'+p,{cache:'no-cache'});if(!r.ok)throw Object.assign(new Error('HTTP '+r.status),{status:r.status});return r[t]()};
+const say=(t,bad)=>{$('msg').textContent=t;$('msg').className='msg'+(bad?' bad':'')};
+const closeView=()=>{$('view').hidden=true;$('frame').onload=null;$('frame').src='about:blank';if(url)URL.revokeObjectURL(url);url=null};
+const lock=()=>location.reload();
+const touch=()=>{clearTimeout(timer);timer=setTimeout(lock,IDLE)};
+$('lock').onclick=lock;$('back').onclick=closeView;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('view').hidden)closeView()});
+$('login').onsubmit=async e=>{
+  e.preventDefault();$('go').disabled=true;say('Unlocking…');
+  let key;
+  try{key=await unlock(vault,$('pw').value)}
+  catch{say("That password didn't work. Try again.",true);$('go').disabled=false;$('pw').select();return}
+  try{await show(key)}catch(err){console.error(err);say("The password is right, but the pages didn't load. Try again.",true);$('go').disabled=false}
+};
+try{vault=await get('vault.json');$('login').hidden=false;$('pw').focus()}
+catch(e){$('closed').hidden=false;if(e.status!==404)$('closedmsg').textContent="Couldn't load this page. Check your connection and refresh."}
+async function show(key){
+  const ids=await get('pages/index.json');
+  const got=await Promise.allSettled(ids.map(async id=>{const h=await get(`pages/${id}.json`);return{id,h,m:await openMeta(key,h,id)}}));
+  const pages=got.filter(x=>x.status==='fulfilled').map(x=>x.value),bad=got.length-pages.length;
+  $('count').textContent=(pages.length?`${pages.length} page${pages.length>1?'s':''}.`:'No pages added yet.')+(bad?` ${bad} could not be opened.`:'');
+  const groups=new Map();
+  for(const p of pages.sort((a,b)=>a.m.title.localeCompare(b.m.title,undefined,{numeric:true}))){const s=p.m.section;groups.has(s)||groups.set(s,[]);groups.get(s).push(p)}
+  $('list').replaceChildren(...[...groups].sort((a,b)=>a[0].localeCompare(b[0])).flatMap(([s,ps])=>{
+    const h=document.createElement('h2');h.textContent=s;const ul=document.createElement('ul');ul.className='grid';
+    for(const p of ps){const li=document.createElement('li'),b=document.createElement('button'),t=document.createElement('b'),d=document.createElement('span');
+      b.type='button';t.textContent=p.m.title;d.textContent=[p.m.desc,'Updated '+p.m.updated].filter(Boolean).join(' · ');
+      b.append(t,d);b.onclick=()=>view(key,p,d);li.append(b);ul.append(li)}
+    return[h,ul]}));
+  $('pw').value='';$('login').hidden=true;$('dash').hidden=false;$('lock').hidden=false;$('dashh').focus();
+  for(const ev of['pointerdown','keydown','scroll'])addEventListener(ev,touch,{passive:true});touch();
+}
+async function view(key,p,note){
+  const was=[p.m.desc,'Updated '+p.m.updated].filter(Boolean).join(' · ');note.textContent='Opening…';
+  try{
+    const body=await openBody(key,p.h,p.id,await get(`pages/${p.id}.bin`,'arrayBuffer'));
+    closeView();url=URL.createObjectURL(new Blob([body],{type:p.m.type}));
+    $('dl').href=url;$('dl').download=p.m.file;note.textContent=was;
+    if(/^(text\/|image\/|application\/pdf)/.test(p.m.type)){
+      $('vt').textContent=p.m.title;$('view').hidden=false;$('back').focus();
+      $('frame').onload=()=>{try{for(const ev of['pointerdown','keydown','scroll'])$('frame').contentWindow.addEventListener(ev,touch,{passive:true})}catch{}};
+      $('frame').src=url;
+    }else $('dl').click();
+  }catch(e){console.error(e);note.textContent="Couldn't open this page. Tap to try again."}
+}
+</script>
+</body>
+</html>
